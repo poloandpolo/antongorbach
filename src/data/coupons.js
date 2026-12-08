@@ -4,7 +4,7 @@ export const COUPONS = [
         code: 'EYEBALL70',
         procedure: 'Eyeball Tattoo',
         discount: 70,
-        image: '../../Images/Procedimientos/Eyeball/Eyeball_3.jpeg',
+        image: '../../Images/Procedimientos/Eyeball/Eyeball_1.jpeg',
         validityMonths: 12,
         description: 'Promoción de tatuaje escleral.',
         automatic: true,
