@@ -15,7 +15,7 @@ const stripePromise = loadStripe(
 );
 
 const CONTACT_STORAGE_KEY = 'priorityBookingContact';
-const DEFAULT_USD_AMOUNT = 70;
+const DEFAULT_USD_AMOUNT = 60;
 
 function getPriorityContact() {
     try {
