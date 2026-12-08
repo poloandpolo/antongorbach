@@ -15,6 +15,7 @@ import Scar from '../../Images/Maincarrousel/Scar.jpeg';
 import Implant from '../../Images/Maincarrousel/Implant.jpeg';
 import Tongue from '../../Images/Maincarrousel/Tongue.jpeg';
 import Tattoo from '../../Images/Maincarrousel/Tattoo.jpeg';
+import Ear from '../../Images/Maincarrousel/Ear.jpg'
 
 function preloadAndDecode(src) {
     return new Promise(resolve => {
@@ -72,8 +73,10 @@ const Slider = ({ onFinish }) => {
             { image: Eyeball, title: 'Eyeball Tattoo' },
             { image: Scar, title: 'Scarification' },
             { image: Tongue, title: 'Tongue Split' },
+            { image: Ear, title: ['Ear', 'Pointing'] },
             { image: Implant, title: ['Subdermal', 'Implant'] },
             { image: Tattoo, title: 'Tattoo' },
+
         ],
         [isDesktop]
     );
@@ -121,7 +124,7 @@ const Slider = ({ onFinish }) => {
         };
 
         if (typeof image.decode === 'function') {
-            image.decode().catch(() => {}).then(markReady);
+            image.decode().catch(() => { }).then(markReady);
         } else {
             markReady();
         }
@@ -279,8 +282,8 @@ const Slider = ({ onFinish }) => {
             ? 'first-image-ready'
             : 'first-image-loading'
         : isTransitioning
-          ? `in-${currentImage + 1}`
-          : `current-${currentImage}`;
+            ? `in-${currentImage + 1}`
+            : `current-${currentImage}`;
 
     return (
         <div className="main-carousel">
@@ -302,10 +305,9 @@ const Slider = ({ onFinish }) => {
                     key={mainImageKey}
                     className={`
                         main-carousel__image
-                        ${
-                            isTransitioning
-                                ? 'main-carousel__image--in'
-                                : firstImageClass
+                        ${isTransitioning
+                            ? 'main-carousel__image--in'
+                            : firstImageClass
                         }
                     `}
                     src={

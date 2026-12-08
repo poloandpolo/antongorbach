@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import SlickModule from 'react-slick';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -9,25 +9,28 @@ import 'slick-carousel/slick/slick-theme.css';
 
 import BookingForm from '../components/BookingForm';
 import Footer from '../components/Footer';
-
-import Implant1 from '../../Images/Procedimientos/Subdermal Implant/Implant_1.jpeg'
-
 import useProcedureCoupon from '../hooks/useProcedureCoupon';
+
 import { COUPONS } from '../data/coupons';
+
+import Implant1 from '../../Images/Procedimientos/Subdermal Implant/Implant_1.jpeg';
 
 const Slider = SlickModule.default ?? SlickModule;
 
+const implantCoupon = COUPONS.find(
+    coupon =>
+        coupon.procedure?.trim().toLowerCase() ===
+        'subdermal implant'
+);
+
 export default function ProceduresSubdermalImplant() {
     const location = useLocation();
+    const [formCoupon, setFormCoupon] = useState('');
 
-    const couponConfig = COUPONS.find(
-        (coupon) => coupon.code === 'IMPLANT60'
-    );
-
-    useProcedureCoupon(
+    const assignedCoupon = useProcedureCoupon(
         location.pathname,
-        couponConfig?.code,
-        couponConfig?.validityMonths
+        implantCoupon?.code,
+        implantCoupon?.validityMonths
     );
 
     useEffect(() => {
@@ -37,6 +40,12 @@ export default function ProceduresSubdermalImplant() {
             behavior: 'instant',
         });
     }, [location.pathname]);
+
+    useEffect(() => {
+        if (assignedCoupon) {
+            setFormCoupon(assignedCoupon);
+        }
+    }, [assignedCoupon]);
 
     const settings = {
         dots: true,
@@ -98,15 +107,24 @@ export default function ProceduresSubdermalImplant() {
                 <h1>Subdermal Implant</h1>
 
                 <p>
-                    Los implantes subdérmicos representan una intervención de modificación corporal diseñada para alterar de forma permanente la topografía de la piel, colocando piezas de diseño anatómico bajo los tejidos para generar volúmenes y relieves estructurados. Una práctica que exige un dominio absoluto tanto de la estética visual como de la biomecánica corporal.
+                    Los implantes subdérmicos son una modificación corporal
+                    que cambia el relieve de la piel mediante la colocación
+                    de piezas bajo los tejidos. El diseño requiere considerar
+                    la zona, la anatomía y las expectativas de cada persona.
                 </p>
 
                 <p>
-                    Al alterar la integridad de los tejidos, este procedimiento conlleva riesgos inevitables que no deben tomarse a la ligera: infecciones, sangrado, cicatrización anómala, rechazo o desplazamiento del implante y posibles daños a estructuras vasculares o nerviosas cercanas. La viabilidad del resultado depende críticamente de la calidad de los materiales, la zona elegida y la respuesta biológica individual.
+                    El procedimiento puede implicar riesgos como infección,
+                    sangrado, cicatrización anómala, rechazo o desplazamiento
+                    del implante y posibles daños a estructuras cercanas. La
+                    recuperación y el resultado varían según cada caso.
                 </p>
 
                 <p>
-                    Bajo la experiencia y el rigor técnico de Anton Gorbach, cada implante se aborda desde una perspectiva de seguridad anatómica y diseño personalizado. Si estás evaluando este tipo de modificación y requieres una valoración honesta y profesional sobre sus riesgos, materiales y viabilidad en tu anatomía, te invitamos a completar el formulario a continuación para iniciar el proceso de revisión.
+                    Cada proyecto se evalúa considerando la anatomía, los
+                    materiales y la viabilidad del diseño. Para solicitar una
+                    valoración e información sobre cuidados y riesgos,
+                    completa el formulario a continuación.
                 </p>
             </section>
 
@@ -114,7 +132,7 @@ export default function ProceduresSubdermalImplant() {
                 className="procedures-subdermal-implant__booking"
                 data-booking-form
             >
-                <BookingForm />
+                <BookingForm initialCoupon={formCoupon} />
             </section>
 
             <section className="procedures-subdermal-implant__footer">

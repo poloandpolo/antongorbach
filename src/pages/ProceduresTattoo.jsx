@@ -1,5 +1,4 @@
-
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import SlickModule from 'react-slick';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -10,27 +9,28 @@ import 'slick-carousel/slick/slick-theme.css';
 
 import BookingForm from '../components/BookingForm';
 import Footer from '../components/Footer';
-
-import Tatto1 from '../../Images/Procedimientos/Tattoo/Tatto_1.jpeg'
-import Tatto2 from '../../Images/Procedimientos/Tattoo/Tatto_2.jpeg'
-import Tatto3 from '../../Images/Procedimientos/Tattoo/Tatto_3.jpeg'
-
 import useProcedureCoupon from '../hooks/useProcedureCoupon';
+
 import { COUPONS } from '../data/coupons';
+
+import Tatto1 from '../../Images/Procedimientos/Tattoo/Tatto_1.jpeg';
+import Tatto2 from '../../Images/Procedimientos/Tattoo/Tatto_2.jpeg';
+import Tatto3 from '../../Images/Procedimientos/Tattoo/Tatto_3.jpeg';
 
 const Slider = SlickModule.default ?? SlickModule;
 
+const tattooCoupon = COUPONS.find(
+    coupon => coupon.procedure?.trim().toLowerCase() === 'tattoo'
+);
+
 export default function ProceduresTattoo() {
     const location = useLocation();
+    const [formCoupon, setFormCoupon] = useState('');
 
-    const couponConfig = COUPONS.find(
-        coupon => coupon.code === 'TATTOO60'
-    );
-
-    useProcedureCoupon(
+    const assignedCoupon = useProcedureCoupon(
         location.pathname,
-        couponConfig?.code,
-        couponConfig?.validityMonths
+        tattooCoupon?.code,
+        tattooCoupon?.validityMonths
     );
 
     useEffect(() => {
@@ -40,6 +40,12 @@ export default function ProceduresTattoo() {
             behavior: 'instant',
         });
     }, [location.pathname]);
+
+    useEffect(() => {
+        if (assignedCoupon) {
+            setFormCoupon(assignedCoupon);
+        }
+    }, [assignedCoupon]);
 
     const settings = {
         dots: true,
@@ -101,20 +107,38 @@ export default function ProceduresTattoo() {
                 <h1>Tattoo</h1>
 
                 <p>
-                    El tatuaje trasciende lo meramente decorativo para convertirse en una marca permanente de identidad y carácter. A diferencia de las tendencias pasajeras, una pieza bien concebida transforma la piel en un soporte arquitectónico para plasmar símbolos e historias personales con fuerza visual y coherencia estética a lo largo del tiempo.
+                    El tatuaje trasciende lo meramente decorativo para
+                    convertirse en una marca permanente de identidad y
+                    carácter. Una pieza bien concebida transforma la piel
+                    en un soporte para plasmar símbolos e historias
+                    personales con fuerza visual y coherencia estética.
                 </p>
 
                 <p>
-                    Con más de diez años de trayectoria, Anton Gorbach especializa su trabajo en estilos de alto contraste y solidez técnica como el <i>blackwork</i>, <i>black and grey</i>, <i>blackout</i> y <i>dark ornamental</i>. Su enfoque prioriza el equilibrio anatómico y la durabilidad del pigmento, desarrollando composiciones diseñadas específicamente para fluir con la musculatura y estructura natural de cada cuerpo.
+                    Con más de diez años de trayectoria, Anton Gorbach
+                    especializa su trabajo en estilos de alto contraste y
+                    solidez técnica como el <i>blackwork</i>,{' '}
+                    <i>black and grey</i>, <i>blackout</i> y{' '}
+                    <i>dark ornamental</i>. Su enfoque prioriza el
+                    equilibrio anatómico y la durabilidad del pigmento,
+                    creando composiciones pensadas para cada cuerpo.
                 </p>
 
                 <p>
-                    Cada proyecto se concibe de forma individual y bajo estrictos protocolos de higiene y seguridad, evaluando a fondo la viabilidad del diseño, la zona anatómica y las características de tu piel antes de iniciar. Si tienes una idea en mente y buscas desarrollar una pieza sólida y personalizada, completa el formulario a continuación para iniciar la valoración de tu proyecto.
+                    Cada proyecto se concibe de forma individual y bajo
+                    protocolos de higiene y seguridad. Antes de iniciar,
+                    se evalúan el diseño, la zona anatómica y las
+                    características de la piel. Si tienes una idea en
+                    mente, completa el formulario para iniciar la
+                    valoración de tu proyecto.
                 </p>
             </section>
 
-            <section className="procedures-tattoo__booking">
-                <BookingForm />
+            <section
+                className="procedures-tattoo__booking"
+                data-booking-form
+            >
+                <BookingForm initialCoupon={formCoupon} />
             </section>
 
             <section className="procedures-tattoo__footer">

@@ -15,7 +15,6 @@ const stripePromise = loadStripe(
 );
 
 const CONTACT_STORAGE_KEY = 'priorityBookingContact';
-const DEFAULT_USD_AMOUNT = 60;
 
 function getPriorityContact() {
     try {
@@ -276,9 +275,9 @@ export default function PriorityAppointmentCheckout() {
         ? (urlName || '').trim()
         : (contact?.name || '').trim();
 
-    const amountUsd = customLink
-        ? Number(urlAmountUsd)
-        : DEFAULT_USD_AMOUNT;
+    // En las ligas personalizadas, el monto viene de la URL.
+    // En el checkout normal, el backend obtiene el valor del entorno.
+    const amountUsd = customLink ? Number(urlAmountUsd) : undefined;
 
     const validCustomLink =
         !customLink ||
@@ -334,12 +333,16 @@ export default function PriorityAppointmentCheckout() {
             }
 
             try {
-                const query = new URLSearchParams({
-                    amountUsd: String(amountUsd),
-                });
+                // Si es un enlace personalizado se envía el monto.
+                // En el checkout normal, el backend usa su variable de entorno.
+                const query = customLink
+                    ? `?${new URLSearchParams({
+                          amountUsd: String(amountUsd),
+                      }).toString()}`
+                    : '';
 
                 const response = await fetch(
-                    `/api/payments/priority-price?${query.toString()}`,
+                    `/api/payments/priority-price${query}`,
                     { signal: controller.signal }
                 );
 
@@ -380,7 +383,7 @@ export default function PriorityAppointmentCheckout() {
         loadPrice();
 
         return () => controller.abort();
-    }, [amountUsd, validCustomLink]);
+    }, [amountUsd, customLink, validCustomLink]);
 
     const handleDateChange = async event => {
         const selectedDate = event.target.value;
@@ -487,7 +490,7 @@ export default function PriorityAppointmentCheckout() {
                         name: customerName,
                         phone: customLink ? '' : contact?.phone || '',
                         email: customLink ? '' : contact?.email || '',
-                        amountUsd,
+                        ...(customLink ? { amountUsd } : {}),
                     }),
                 }
             );
@@ -655,9 +658,7 @@ export default function PriorityAppointmentCheckout() {
                     className="priority-checkout__summary"
                     aria-label="Resumen de la cita"
                 >
-                    <span className="priority-checkout__step">
-                        RESUMEN
-                    </span>
+                    <span className="priority-checkout__step">RESUMEN</span>
 
                     <h2>Prioridad de cita</h2>
 

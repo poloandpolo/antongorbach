@@ -1,5 +1,4 @@
-
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import SlickModule from 'react-slick';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -10,28 +9,29 @@ import 'slick-carousel/slick/slick-theme.css';
 
 import BookingForm from '../components/BookingForm';
 import Footer from '../components/Footer';
-
-import Tougue1 from '../../Images/Procedimientos/ToungeSplit/Tongue_1.jpeg'
-import Tougue2 from '../../Images/Procedimientos/ToungeSplit/Tongue_2.jpeg'
-import Tougue3 from '../../Images/Procedimientos/ToungeSplit/Tongue_3.jpeg'
-
-
 import useProcedureCoupon from '../hooks/useProcedureCoupon';
+
 import { COUPONS } from '../data/coupons';
+
+import Tougue1 from '../../Images/Procedimientos/ToungeSplit/Tongue_1.jpeg';
+import Tougue2 from '../../Images/Procedimientos/ToungeSplit/Tongue_2.jpeg';
+import Tougue3 from '../../Images/Procedimientos/ToungeSplit/Tongue_3.jpeg';
 
 const Slider = SlickModule.default ?? SlickModule;
 
+const tongueSplitCoupon = COUPONS.find(
+    coupon =>
+        coupon.procedure?.trim().toLowerCase() === 'tongue split'
+);
+
 export default function ProceduresTongueSplit() {
     const location = useLocation();
+    const [formCoupon, setFormCoupon] = useState('');
 
-    const couponConfig = COUPONS.find(
-        coupon => coupon.code === 'TONGUE60'
-    );
-
-    useProcedureCoupon(
+    const assignedCoupon = useProcedureCoupon(
         location.pathname,
-        couponConfig?.code,
-        couponConfig?.validityMonths
+        tongueSplitCoupon?.code,
+        tongueSplitCoupon?.validityMonths
     );
 
     useEffect(() => {
@@ -41,6 +41,12 @@ export default function ProceduresTongueSplit() {
             behavior: 'instant',
         });
     }, [location.pathname]);
+
+    useEffect(() => {
+        if (assignedCoupon) {
+            setFormCoupon(assignedCoupon);
+        }
+    }, [assignedCoupon]);
 
     const settings = {
         dots: true,
@@ -101,23 +107,34 @@ export default function ProceduresTongueSplit() {
 
                 <h1>Tongue Split</h1>
 
-
                 <p>
-                    La bifurcación lingual, conocida internacionalmente como <i>tongue split</i>, representa una de las intervenciones más definitivas y complejas sobre la anatomía humana. Mediante la separación longitudinal de la porción anterior de la lengua, se transforma de raíz la configuración de un órgano clave, fusionando una estética radical con un desafío anatómico de alta precisión.
+                    La bifurcación lingual, conocida internacionalmente como
+                    <i> tongue split</i>, es una modificación corporal
+                    compleja y permanente que cambia la forma de la lengua.
+                    Cada caso requiere una valoración individual y una
+                    conversación clara sobre sus posibles resultados.
                 </p>
 
                 <p>
-                    Al intervenir un tejido altamente vascularizado e inervado, los riesgos inherentes no admiten margen para la improvisación: desde hemorragias severas e infecciones hasta daño nervioso, alteraciones en la sensibilidad, problemas de movilidad o dificultades permanentes en el habla y la deglución. Ningún procedimiento de esta naturaleza está exento de complicaciones imprevistas ni puede garantizar un resultado funcional o estético absoluto.
+                    El procedimiento puede implicar complicaciones, como
+                    hemorragias, infecciones, alteraciones de la sensibilidad
+                    o dificultades en el habla y la deglución. La recuperación
+                    y los resultados varían de una persona a otra.
                 </p>
 
                 <p>
-                    Bajo la experiencia y el criterio técnico de Anton Gorbach, este tipo de procedimientos se abordan desde el análisis riguroso de la viabilidad anatómica y la máxima seguridad. Si estás considerando dar este paso y necesitas una evaluación profesional, honesta y detallada sobre sus riesgos, limitaciones técnicas y cuidados, te invitamos a completar el formulario a continuación para iniciar el proceso de revisión de tu caso.
+                    Si estás considerando esta modificación, completa el
+                    formulario para solicitar una evaluación e información
+                    individualizada sobre sus riesgos, limitaciones y
+                    cuidados.
                 </p>
-
             </section>
 
-            <section className="procedures-tongue-split__booking">
-                <BookingForm />
+            <section
+                className="procedures-tongue-split__booking"
+                data-booking-form
+            >
+                <BookingForm initialCoupon={formCoupon} />
             </section>
 
             <section className="procedures-tongue-split__footer">

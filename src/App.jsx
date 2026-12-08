@@ -21,6 +21,7 @@ import ProceduresScarification from './pages/ProceduresScarification';
 import ProceduresTongueSplit from './pages/ProceduresToungeSplit';
 import ProceduresSubdermalImplant from './pages/ProceduresSubdermalImplant';
 import ProceduresTattoo from './pages/ProceduresTattoo';
+import ProceduresEarPointing from './pages/ProceduresEarPointing';
 import PriorityAppointmentCheckout from './pages/PriorityAppointmentCheckout';
 
 import { COUPONS } from './data/coupons';
@@ -31,6 +32,14 @@ const EYEBALL_STORAGE_KEY = 'eyeballCouponAssignment';
 const COUPON_TO_USE_KEY = 'couponToUse';
 const USED_COUPONS_STORAGE_KEY = 'usedCoupons';
 const COUPON_SEEN_PREFIX = 'couponSeen-';
+
+const PROCEDURE_COUPON_CODES = {
+    '/procedures-scarification': 'SCAR50',
+    '/procedures-tongue-split': 'TONGUE60',
+    '/procedures-subdermal-implant': 'IMPLANT60',
+    '/procedures-tattoo': 'TATTOO60',
+    '/procedures-ear-pointing': 'EAR50',
+};
 
 function normalizeCouponCode(code) {
     return String(code || '').trim().toUpperCase();
@@ -94,28 +103,32 @@ function getCouponInfo(assignment) {
 
 function assignEyeballCoupon() {
     const catalogCoupon = COUPONS.find(
-        coupon => coupon.code === 'EYEBALL60'
+        coupon =>
+            normalizeCouponCode(coupon.code) === 'EYEBALL70'
     );
 
     if (!catalogCoupon) return null;
 
-    let assignment = migrateStorage(EYEBALL_STORAGE_KEY);
+    const savedAssignment = migrateStorage(EYEBALL_STORAGE_KEY);
+    const savedCoupon = getCouponInfo(savedAssignment);
 
-    if (assignment) {
-        return getCouponInfo(assignment);
-    }
+    if (savedCoupon) return savedCoupon;
 
-    const now = Date.now();
-    const expiration = new Date(now);
+    // Descarta una asignación anterior, por ejemplo EYEBALL60.
+    localStorage.removeItem(EYEBALL_STORAGE_KEY);
+    sessionStorage.removeItem(EYEBALL_STORAGE_KEY);
+
+    const assignedAt = Date.now();
+    const expiration = new Date(assignedAt);
 
     expiration.setMonth(
         expiration.getMonth() +
-            (catalogCoupon.validityMonths || 4)
+            (catalogCoupon.validityMonths || 12)
     );
 
-    assignment = {
+    const assignment = {
         code: catalogCoupon.code,
-        assignedAt: now,
+        assignedAt,
         expiresAt: expiration.getTime(),
     };
 
@@ -157,6 +170,26 @@ function getAllAssignedCoupons() {
         })
         .map(getCouponInfo)
         .filter(Boolean);
+}
+
+function getAssignedCouponForPath(pathname) {
+    const couponCode = PROCEDURE_COUPON_CODES[pathname];
+
+    if (!couponCode) return null;
+
+    const assignments = migrateStorage(PROCEDURE_STORAGE_KEY);
+
+    if (!Array.isArray(assignments)) return null;
+
+    const assignment = [...assignments]
+        .reverse()
+        .find(
+            item =>
+                normalizeCouponCode(item?.code) ===
+                normalizeCouponCode(couponCode)
+        );
+
+    return getCouponInfo(assignment);
 }
 
 function HomePage({ onCarouselFinish }) {
@@ -274,6 +307,7 @@ function HomePage({ onCarouselFinish }) {
 function AppLayout() {
     const location = useLocation();
 
+    const isHomePage = location.pathname === '/';
     const isCheckout = location.pathname.startsWith(
         '/priority-appointment-checkout'
     );
@@ -306,6 +340,19 @@ function AppLayout() {
             setEyeballCoupon(assignedEyeballCoupon);
         }
 
+        // Recupera el cupón si se entra directamente a una página
+        // y el evento de asignación ocurrió antes de montar AppLayout.
+        const routeCoupon = getAssignedCouponForPath(
+            location.pathname
+        );
+
+        if (routeCoupon) {
+            setActiveProcedureCoupon({
+                ...routeCoupon,
+                assignedOnPath: location.pathname,
+            });
+        }
+
         const handleCouponsUpdated = event => {
             refreshCoupons();
 
@@ -315,11 +362,14 @@ function AppLayout() {
 
             if (!coupon) return;
 
-            if (coupon.code === 'EYEBALL60') {
+            if (
+                normalizeCouponCode(coupon.code) === 'EYEBALL70'
+            ) {
                 setEyeballCoupon(previous => {
                     if (
                         previous?.assignedAt === coupon.assignedAt &&
-                        previous?.code === coupon.code
+                        normalizeCouponCode(previous?.code) ===
+                            normalizeCouponCode(coupon.code)
                     ) {
                         return previous;
                     }
@@ -327,7 +377,10 @@ function AppLayout() {
                     return coupon;
                 });
             } else {
-                setActiveProcedureCoupon(coupon);
+                setActiveProcedureCoupon({
+                    ...coupon,
+                    assignedOnPath: location.pathname,
+                });
             }
         };
 
@@ -412,12 +465,12 @@ function AppLayout() {
                 handleVisibility
             );
         };
-    }, [refreshCoupons]);
+    }, [refreshCoupons, location.pathname]);
 
     const handleUseCoupon = coupon => {
         if (!coupon?.code) return;
 
-        // CouponListModal ya guarda y aplica el código.
+        // CouponListModal guarda y aplica el código.
         // El envío exitoso del formulario lo marcará como usado.
         setShowCouponList(false);
     };
@@ -429,6 +482,21 @@ function AppLayout() {
     const procedureStorageKey = activeProcedureCoupon
         ? `${COUPON_SEEN_PREFIX}${activeProcedureCoupon.code}-${activeProcedureCoupon.assignedAt}`
         : null;
+
+    const eyeballModalWasSeen = eyeballStorageKey
+        ? localStorage.getItem(eyeballStorageKey) === 'true'
+        : false;
+
+    // En otras páginas el modal de procedimiento no compite con Eyeball.
+    const canShowOtherCouponModal =
+        !isHomePage || !eyeballCoupon || eyeballModalWasSeen;
+
+    const procedureCouponBelongsToCurrentPage =
+        activeProcedureCoupon?.assignedOnPath === location.pathname;
+
+    // En la página principal, espera a que termine el carrusel.
+    const canShowCouponUi =
+        !isHomePage || carouselFinished;
 
     return (
         <>
@@ -468,6 +536,11 @@ function AppLayout() {
                 />
 
                 <Route
+                    path="/procedures-ear-pointing"
+                    element={<ProceduresEarPointing />}
+                />
+
+                <Route
                     path="/priority-appointment-checkout"
                     element={<PriorityAppointmentCheckout />}
                 />
@@ -478,7 +551,7 @@ function AppLayout() {
                 />
             </Routes>
 
-            {carouselFinished && !isCheckout && (
+            {canShowCouponUi && !isCheckout && (
                 <CouponButton
                     count={assignedCoupons.length}
                     onClick={() => setShowCouponList(true)}
@@ -486,28 +559,41 @@ function AppLayout() {
             )}
 
             <CouponListModal
-                isOpen={showCouponList && !isCheckout}
+                isOpen={
+                    showCouponList &&
+                    canShowCouponUi &&
+                    !isCheckout
+                }
                 onClose={() => setShowCouponList(false)}
                 coupons={assignedCoupons}
                 onUseCoupon={handleUseCoupon}
             />
 
-            {carouselFinished && eyeballCoupon && (
-                <CouponModal
-                    key={`eyeball-${eyeballCoupon.assignedAt}`}
-                    procedure={eyeballCoupon.title}
-                    discount={eyeballCoupon.discount}
-                    image={eyeballCoupon.image}
-                    code={eyeballCoupon.code}
-                    expiresAt={eyeballCoupon.expiresAt}
-                    storageKey={eyeballStorageKey}
-                    delay={3000}
-                />
-            )}
-
             {carouselFinished &&
+                isHomePage &&
+                !showCouponList &&
+                eyeballCoupon && (
+                    <CouponModal
+                        key={`eyeball-${eyeballCoupon.assignedAt}`}
+                        procedure={eyeballCoupon.title}
+                        discount={eyeballCoupon.discount}
+                        image={eyeballCoupon.image}
+                        code={eyeballCoupon.code}
+                        expiresAt={eyeballCoupon.expiresAt}
+                        storageKey={eyeballStorageKey}
+                        delay={3000}
+                        onClose={() => setEyeballCoupon(null)}
+                    />
+                )}
+
+            {canShowCouponUi &&
+                !isCheckout &&
+                !showCouponList &&
+                canShowOtherCouponModal &&
+                procedureCouponBelongsToCurrentPage &&
                 activeProcedureCoupon &&
-                activeProcedureCoupon.code !== 'EYEBALL60' && (
+                normalizeCouponCode(activeProcedureCoupon.code) !==
+                    'EYEBALL70' && (
                     <CouponModal
                         key={`procedure-${activeProcedureCoupon.code}-${activeProcedureCoupon.assignedAt}`}
                         procedure={activeProcedureCoupon.title}
@@ -517,6 +603,7 @@ function AppLayout() {
                         expiresAt={activeProcedureCoupon.expiresAt}
                         storageKey={procedureStorageKey}
                         delay={0}
+                        onClose={() => setActiveProcedureCoupon(null)}
                     />
                 )}
         </>
