@@ -3,7 +3,7 @@ import React from 'react';
 import ProcedureCard from './ProcedureCard';
 import './styles/ProcedureGrid.scss';
 
-import Eyeball from '../../Images/Procedimientos/eyeball.jpeg';
+import Eyeball from '../../Images/Procedimientos/Eyeball/Eyeball_3.jpeg';
 import Scarification from '../../Images/Procedimientos/scar.jpeg';
 import Tongue from '../../Images/Procedimientos/tounge split.jpeg';
 import Implant from '../../Images/Procedimientos/subdemal implants.jpeg';
