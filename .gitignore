@@ -29,3 +29,6 @@ backend/credentials/
 .env.*
 !.env.example
 !.env.*.example
+Images/Procedimientos/Ear Pointing/upscayl-2.15.0-win.exe
+
+Images/Procedimientos/Ear Pointing/upscayl-2.15.0-win.exe
