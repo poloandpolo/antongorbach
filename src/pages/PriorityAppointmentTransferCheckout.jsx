@@ -97,18 +97,16 @@ export default function PriorityAppointmentTransferCheckout() {
             'Hola, enviaré el comprobante de mi anticipo para una cita prioritaria.',
             `Nombre: ${contact?.name || 'Cliente'}`,
             `Fecha: ${formattedDate || 'Por confirmar'}`,
-            `Horario: ${
-                selectedSlot
-                    ? `${selectedSlot.start} - ${selectedSlot.end}`
-                    : 'Por confirmar'
+            `Horario: ${selectedSlot
+                ? `${selectedSlot.start} - ${selectedSlot.end}`
+                : 'Por confirmar'
             }`,
-            `Importe del anticipo: ${
-                priceQuote
-                    ? formatMoney(
-                          priceQuote.amountMinor,
-                          priceQuote.currency
-                      )
-                    : 'Por confirmar'
+            `Importe del anticipo: ${priceQuote
+                ? formatMoney(
+                    priceQuote.amountMinor,
+                    priceQuote.currency
+                )
+                : 'Por confirmar'
             }`,
             'Adjunto mi comprobante de depósito.',
         ].join('\n');
@@ -136,13 +134,14 @@ export default function PriorityAppointmentTransferCheckout() {
                 if (!response.ok) {
                     throw new Error(
                         data.message ||
-                            'No se pudo consultar el importe del anticipo.'
+                        'No se pudo consultar el importe del anticipo.'
                     );
                 }
 
                 if (
                     !Number.isFinite(data.amountMinor) ||
                     !Number.isFinite(data.usdAmount) ||
+                    !Number.isFinite(data.exchangeRate) ||
                     !data.currency
                 ) {
                     throw new Error(
@@ -155,7 +154,7 @@ export default function PriorityAppointmentTransferCheckout() {
                 if (err.name !== 'AbortError') {
                     setPriceError(
                         err.message ||
-                            'No se pudo consultar el importe del anticipo.'
+                        'No se pudo consultar el importe del anticipo.'
                     );
                 }
             } finally {
@@ -200,7 +199,7 @@ export default function PriorityAppointmentTransferCheckout() {
             if (!response.ok) {
                 throw new Error(
                     data.message ||
-                        'No se pudo consultar la disponibilidad.'
+                    'No se pudo consultar la disponibilidad.'
                 );
             }
 
@@ -220,7 +219,7 @@ export default function PriorityAppointmentTransferCheckout() {
                 setSlots([]);
                 setError(
                     err.message ||
-                        'No se pudo consultar la disponibilidad.'
+                    'No se pudo consultar la disponibilidad.'
                 );
             }
         } finally {
@@ -257,7 +256,7 @@ export default function PriorityAppointmentTransferCheckout() {
             if (!response.ok) {
                 throw new Error(
                     data.message ||
-                        'No se pudo verificar el horario. Inténtalo de nuevo.'
+                    'No se pudo verificar el horario. Inténtalo de nuevo.'
                 );
             }
 
@@ -282,7 +281,7 @@ export default function PriorityAppointmentTransferCheckout() {
         } catch (err) {
             setError(
                 err.message ||
-                    'No se pudo continuar. Inténtalo de nuevo.'
+                'No se pudo continuar. Inténtalo de nuevo.'
             );
         } finally {
             setLoading(false);
@@ -443,11 +442,11 @@ export default function PriorityAppointmentTransferCheckout() {
                             {loadingPrice
                                 ? 'Consultando…'
                                 : priceQuote
-                                  ? formatMoney(
+                                    ? formatMoney(
                                         priceQuote.amountMinor,
                                         displayCurrency
                                     )
-                                  : 'No disponible'}
+                                    : 'No disponible'}
                         </strong>
                     </div>
 
@@ -459,7 +458,15 @@ export default function PriorityAppointmentTransferCheckout() {
                                 currency: 'USD',
                             }).format(priceQuote.usdAmount)}{' '}
                             USD
+                            <p>
+                                <small>
+                                Tipo de cambio: 1 USD ={' '}
+                                {Number(priceQuote.exchangeRate).toFixed(4)} MXN
+                                {priceQuote.rateDate ? ` · ${priceQuote.rateDate}` : ''}
+                            </small>
+                            </p>
                         </p>
+
                     )}
 
                     {priceError && (

@@ -9,18 +9,18 @@ const backendDir = path.resolve(
 
 const credentialsPath =
     process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
 const calendarId = process.env.GOOGLE_CALENDAR_ID;
+
 const timeZone =
     process.env.APPOINTMENT_TIMEZONE || 'America/Mexico_City';
-const startHour = Number(
-    process.env.APPOINTMENT_START_HOUR || 9
-);
-const endHour = Number(
-    process.env.APPOINTMENT_END_HOUR || 19
-);
-const durationMinutes = Number(
-    process.env.APPOINTMENT_DURATION_MINUTES || 180
-);
+
+const DAILY_SLOTS = [
+    { start: '09:00', end: '12:30' },
+    { start: '12:30', end: '16:00' },
+    { start: '16:00', end: '19:30' },
+    { start: '19:30', end: '23:00' },
+];
 
 if (!credentialsPath) {
     throw new Error(
@@ -31,21 +31,6 @@ if (!credentialsPath) {
 if (!calendarId) {
     throw new Error(
         'Falta GOOGLE_CALENDAR_ID en el entorno del backend.'
-    );
-}
-
-if (
-    !Number.isInteger(startHour) ||
-    !Number.isInteger(endHour) ||
-    !Number.isInteger(durationMinutes) ||
-    durationMinutes <= 0 ||
-    startHour < 0 ||
-    endHour > 24 ||
-    startHour >= endHour ||
-    durationMinutes > (endHour - startHour) * 60
-) {
-    throw new Error(
-        'La configuración del horario de citas no es válida.'
     );
 }
 
@@ -80,9 +65,15 @@ function isValidDate(value) {
     return parsed.toISOString().slice(0, 10) === value;
 }
 
+function parseTime(time) {
+    const [hour, minute] = time.split(':').map(Number);
+    return { hour, minute };
+}
+
 // Convierte una hora local de la zona configurada a una fecha UTC.
 function localTimeToDate(date, hour, minute = 0) {
     const [year, month, day] = date.split('-').map(Number);
+
     const targetAsUtc = Date.UTC(
         year,
         month - 1,
@@ -170,59 +161,53 @@ export async function getAvailableSlots(date) {
         );
     }
 
-    const dayStart = localTimeToDate(date, startHour);
-    const dayEnd = localTimeToDate(date, endHour);
+    const dayStart = localTimeToDate(date, 9, 0);
+    const dayEnd = localTimeToDate(date, 23, 0);
     const busyPeriods = await getBusyPeriods(dayStart, dayEnd);
-    const durationMilliseconds = durationMinutes * 60 * 1000;
-    const slots = [];
+    const now = Date.now();
 
-    const startOfBusinessDay = startHour * 60;
-    const endOfBusinessDay = endHour * 60;
+    const availableSlots = [];
 
-    for (
-        let startMinutes = startOfBusinessDay;
-        startMinutes + durationMinutes <= endOfBusinessDay;
-        startMinutes += durationMinutes
-    ) {
-        const startHourLocal = Math.floor(startMinutes / 60);
-        const startMinuteLocal = startMinutes % 60;
+    for (const slot of DAILY_SLOTS) {
+        const startParts = parseTime(slot.start);
+        const endParts = parseTime(slot.end);
 
-        const start = localTimeToDate(
+        const startDateTime = localTimeToDate(
             date,
-            startHourLocal,
-            startMinuteLocal
-        );
-        const end = new Date(
-            start.getTime() + durationMilliseconds
+            startParts.hour,
+            startParts.minute
         );
 
-        if (start <= new Date()) continue;
+        const endDateTime = localTimeToDate(
+            date,
+            endParts.hour,
+            endParts.minute
+        );
+
+        // No ofrecer horarios cuyo inicio ya pasó.
+        if (startDateTime.getTime() <= now) continue;
 
         const conflicts = busyPeriods.some(period => {
             const busyStart = new Date(period.start);
             const busyEnd = new Date(period.end);
 
-            return start < busyEnd && end > busyStart;
+            return (
+                startDateTime < busyEnd &&
+                endDateTime > busyStart
+            );
         });
 
         if (!conflicts) {
-            slots.push({
-                start: `${String(startHourLocal).padStart(2, '0')}:${String(
-                    startMinuteLocal
-                ).padStart(2, '0')}`,
-                end: new Intl.DateTimeFormat('en-GB', {
-                    timeZone,
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hourCycle: 'h23',
-                }).format(end),
-                startDateTime: start.toISOString(),
-                endDateTime: end.toISOString(),
+            availableSlots.push({
+                start: slot.start,
+                end: slot.end,
+                startDateTime: startDateTime.toISOString(),
+                endDateTime: endDateTime.toISOString(),
             });
         }
     }
 
-    return slots;
+    return availableSlots;
 }
 
 export async function createAppointmentEvent({
@@ -246,8 +231,10 @@ export async function createAppointmentEvent({
 
     const normalizedName =
         typeof name === 'string' ? name.trim() : '';
+
     const normalizedEmail =
         typeof email === 'string' ? email.trim() : '';
+
     const normalizedPhone =
         typeof phone === 'string' ? phone.trim() : '';
 
@@ -255,8 +242,6 @@ export async function createAppointmentEvent({
         throw new Error('Falta el nombre para agendar la cita.');
     }
 
-    // En las ligas personalizadas, el controlador puede pasar el ID del pago
-    // como bookingId para reconocer un reintento.
     if (bookingId) {
         const existingEvent = await findEventByReference(bookingId);
 
@@ -266,6 +251,7 @@ export async function createAppointmentEvent({
     }
 
     const availableSlots = await getAvailableSlots(date);
+
     const selectedSlot = availableSlots.find(
         slot => slot.start === startTime
     );
