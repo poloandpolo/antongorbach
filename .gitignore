@@ -23,3 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 backend/credentials/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+!.env.*.example
