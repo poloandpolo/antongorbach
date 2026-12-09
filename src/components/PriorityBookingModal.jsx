@@ -39,7 +39,7 @@ const PriorityBookingModal = ({ isOpen, onClose, onContinue }) => {
     const handleContinue = () => {
         onClose?.();
         onContinue?.();
-        navigate('/priority-appointment-checkout');
+        navigate('/priority-appointment-transfer');
     };
 
     return createPortal(

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import './styles/BookingForm.scss';
 import PriorityBookingModal from './PriorityBookingModal';
 
@@ -96,8 +97,6 @@ const BookingForm = () => {
                 );
             }
 
-            // El cupón solo se marca como usado después de que el servidor
-            // confirma que la solicitud fue guardada.
             if (payload.coupon) {
                 window.dispatchEvent(
                     new CustomEvent('coupon-used', {
@@ -138,7 +137,7 @@ const BookingForm = () => {
     const handlePriorityPayment = () => {
         setShowPriorityModal(false);
 
-        navigate('/priority-appointment-checkout', {
+        navigate('/priority-appointment-transfer', {
             state: { bookingId },
         });
     };
@@ -215,7 +214,7 @@ const BookingForm = () => {
                                 type="text"
                                 value={formData.coupon}
                                 onChange={handleChange}
-                                placeholder="Ej. EYEBALL60"
+                                placeholder="Ej. EYEBALL70"
                                 autoComplete="off"
                                 spellCheck="false"
                             />

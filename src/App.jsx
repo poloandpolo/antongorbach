@@ -23,6 +23,7 @@ import ProceduresSubdermalImplant from './pages/ProceduresSubdermalImplant';
 import ProceduresTattoo from './pages/ProceduresTattoo';
 import ProceduresEarPointing from './pages/ProceduresEarPointing';
 import PriorityAppointmentCheckout from './pages/PriorityAppointmentCheckout';
+import PriorityAppointmentTransferCheckout from './pages/PriorityAppointmentTransferCheckout';
 
 import { COUPONS } from './data/coupons';
 
@@ -123,7 +124,7 @@ function assignEyeballCoupon() {
 
     expiration.setMonth(
         expiration.getMonth() +
-            (catalogCoupon.validityMonths || 12)
+        (catalogCoupon.validityMonths || 12)
     );
 
     const assignment = {
@@ -369,7 +370,7 @@ function AppLayout() {
                     if (
                         previous?.assignedAt === coupon.assignedAt &&
                         normalizeCouponCode(previous?.code) ===
-                            normalizeCouponCode(coupon.code)
+                        normalizeCouponCode(coupon.code)
                     ) {
                         return previous;
                     }
@@ -549,6 +550,10 @@ function AppLayout() {
                     path="/priority-appointment-checkout/:name/:amountUsd"
                     element={<PriorityAppointmentCheckout />}
                 />
+                <Route
+                    path="/priority-appointment-transfer"
+                    element={<PriorityAppointmentTransferCheckout />}
+                />
             </Routes>
 
             {canShowCouponUi && !isCheckout && (
@@ -593,7 +598,7 @@ function AppLayout() {
                 procedureCouponBelongsToCurrentPage &&
                 activeProcedureCoupon &&
                 normalizeCouponCode(activeProcedureCoupon.code) !==
-                    'EYEBALL70' && (
+                'EYEBALL70' && (
                     <CouponModal
                         key={`procedure-${activeProcedureCoupon.code}-${activeProcedureCoupon.assignedAt}`}
                         procedure={activeProcedureCoupon.title}
