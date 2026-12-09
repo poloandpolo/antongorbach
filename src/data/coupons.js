@@ -52,9 +52,9 @@ export const COUPONS = [
         automatic: false,
     },
     {
-        code: 'TATTOO60',
+        code: 'TATTOO40',
         procedure: 'Tattoo',
-        discount: 60,
+        discount: 40,
         image: tattooCouponImage,
         validityMonths: 3,
         description: 'Promoción de tatuajes.',
