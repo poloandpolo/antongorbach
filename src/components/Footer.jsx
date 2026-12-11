@@ -14,7 +14,7 @@ const Footer = () => {
       <div className="footer__address">
         <span>Estudio</span>
         <p>
-          Puebla, Puebla
+          13 Poniente #102 Col. El Carmen Puebla, Pue.
           <br />
           México
         </p>
@@ -22,8 +22,8 @@ const Footer = () => {
 
       <div className="footer__social">
         <a
-          href="#"
-          target="_blank"
+          href="https://www.instagram.com/antongorbach?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
+          target="https://www.instagram.com/antongorbach?utm_source=ig_web_button_share_sheet&dmpr=ZDNlZDc0MzIxNw=="
           rel="noopener noreferrer"
           aria-label="Instagram"
         >
@@ -31,8 +31,8 @@ const Footer = () => {
         </a>
 
         <a
-          href="#"
-          target="_blank"
+          href="https://www.facebook.com/anton.gorbach.2025"
+          target="https://www.facebook.com/anton.gorbach.2025"
           rel="noopener noreferrer"
           aria-label="Facebook"
         >
@@ -40,8 +40,8 @@ const Footer = () => {
         </a>
 
         <a
-          href="#"
-          target="_blank"
+          href="https://www.tiktok.com/@antongorbach"
+          target="https://www.tiktok.com/@antongorbach"
           rel="noopener noreferrer"
           aria-label="TikTok"
         >
