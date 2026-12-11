@@ -7,8 +7,10 @@ const Footer = () => {
     <footer className="footer">
 
       <div className="footer__identity">
-        <h2>Anton Gorbach</h2>
-        <p>TATUADOR Y MODIFICADOR CORPORAL</p>
+        <h2>
+          Anton Gorbach
+          <span>TATUADOR Y MODIFICADOR CORPORAL</span>
+        </h2>
       </div>
 
       <div className="footer__address">
