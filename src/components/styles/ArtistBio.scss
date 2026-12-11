@@ -15,14 +15,14 @@
   isolation: isolate;
 
   .artist-bio__subtitle {
-  display: block;
-  margin-top: 1.5rem;
-  font-size: 0.30em;
-  font-family: UnifrakturMaguntia;
-  font-weight: 400;
-  letter-spacing: 0.16em;
- 
-}
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 0.30em;
+    font-family: UnifrakturMaguntia;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+
+  }
 
   /* =====================================================
 
@@ -30,7 +30,7 @@
 
   ===================================================== */
 
-  
+
 
   /* =====================================================
 
@@ -100,9 +100,7 @@
 
     filter: blur(20px);
 
-    animation: artist-bio-reveal 800ms
-
-      cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: artist-bio-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
   }
 
@@ -152,9 +150,7 @@
 
       opacity: 0;
 
-      animation: artist-bio-reveal 1200ms
-
-        cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+      animation: artist-bio-reveal 1200ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
 
       &:last-child {
 
@@ -225,6 +221,12 @@
     h1 {
 
       font-size: clamp(3rem, 10vw, 5rem);
+
+      span {
+        font-size: 0.75rem;
+        letter-spacing: 0.13em;
+      }
+
 
     }
 

@@ -34,7 +34,7 @@
 
             letter-spacing: 0.1em;
 
-             span {
+            span {
                 display: block;
                 margin-top: 1rem;
 
@@ -46,8 +46,8 @@
             }
         }
 
-       
-        
+
+
     }
 
     /* =========================
@@ -255,13 +255,14 @@
                 font-size: 1.7rem;
 
                 letter-spacing: 0.1em;
+
+                span {
+                    font-size: 0.75rem;
+                    letter-spacing: 0.13em;
+                }
             }
 
-            p {
-                font-size: 0.75rem;
-
-                letter-spacing: 0.13em;
-            }
+           
         }
 
 
