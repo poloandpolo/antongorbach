@@ -102,7 +102,7 @@ export default function ProceduresScarification() {
 
             <section className="procedures-scarification__description">
                 <span className="procedures-scarification__eyebrow">
-                    ANTON GORBACH · BODY MODIFICATION
+                    ANTON GORBACH · BODY MODIFICATION · México
                 </span>
 
                 <h1>Scarification</h1>

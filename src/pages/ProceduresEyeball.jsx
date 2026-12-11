@@ -111,7 +111,7 @@ export default function ProceduresEyeball() {
 
             <section className="procedures-eyeball__description">
                 <span className="procedures-eyeball__eyebrow">
-                    ANTON GORBACH · BODY MODIFICATION
+                    ANTON GORBACH · BODY MODIFICATION · México
                 </span>
 
                 <h1>Eyeball Tattoo</h1>

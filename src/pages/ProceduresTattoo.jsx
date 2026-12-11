@@ -101,7 +101,7 @@ export default function ProceduresTattoo() {
 
             <section className="procedures-tattoo__description">
                 <span className="procedures-tattoo__eyebrow">
-                    ANTON GORBACH · TATTOO ARTIST
+                    ANTON GORBACH · TATTOO ARTIST · México
                 </span>
 
                 <h1>Tattoo</h1>

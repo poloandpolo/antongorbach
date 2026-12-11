@@ -96,7 +96,7 @@ export default function ProceduresEarPointing() {
 
             <section className="procedures-ear-pointing__description">
                 <span className="procedures-ear-pointing__eyebrow">
-                    ANTON GORBACH · BODY MODIFICATION
+                    ANTON GORBACH · BODY MODIFICATION · México
                 </span>
 
                 <h1>Ear Pointing</h1>

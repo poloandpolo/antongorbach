@@ -101,7 +101,7 @@ export default function ProceduresSubdermalImplant() {
 
             <section className="procedures-subdermal-implant__description">
                 <span className="procedures-subdermal-implant__eyebrow">
-                    ANTON GORBACH · BODY MODIFICATION
+                    ANTON GORBACH · BODY MODIFICATION · México
                 </span>
 
                 <h1>Subdermal Implant</h1>
