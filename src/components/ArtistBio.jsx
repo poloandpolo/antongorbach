@@ -14,7 +14,10 @@ const ArtistBio = () => {
         />
       </div>
 
-      <h1>Anton Gorbach</h1>
+      <h1 className="artist-bio__title">
+        Anton Gorbach
+        <span className="artist-bio__subtitle">Bodmod - Tattoo</span>
+      </h1>
 
       <div className="artist-bio__description">
         <p>
