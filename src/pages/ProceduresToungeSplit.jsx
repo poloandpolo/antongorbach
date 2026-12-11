@@ -102,7 +102,7 @@ export default function ProceduresTongueSplit() {
 
             <section className="procedures-tongue-split__description">
                 <span className="procedures-tongue-split__eyebrow">
-                    ANTON GORBACH · BODY MODIFICATION · México
+                    ANTON GORBACH · BODY MODIFICATION · MEXICO
                 </span>
 
                 <h1>Tongue Split</h1>
