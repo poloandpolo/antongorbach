@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import './styles/BookingForm.scss';
 import PriorityBookingModal from './PriorityBookingModal';
 
+const PHONE_HINT =
+    'Escribe los 10 dígitos, sin espacios ni guiones.';
+
 const BookingForm = () => {
     const navigate = useNavigate();
 
@@ -18,6 +21,7 @@ const BookingForm = () => {
     const [showPriorityModal, setShowPriorityModal] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState('');
+    const [phoneError, setPhoneError] = useState(false);
     const [bookingId, setBookingId] = useState('');
 
     useEffect(() => {
@@ -48,6 +52,21 @@ const BookingForm = () => {
     const handleChange = event => {
         const { name, value } = event.target;
 
+        if (name === 'phone') {
+            const digitsOnly = value.replace(/\D/g, '').slice(0, 10);
+
+            setFormData(previous => ({
+                ...previous,
+                phone: digitsOnly,
+            }));
+
+            if (digitsOnly.length === 10) {
+                setPhoneError(false);
+            }
+
+            return;
+        }
+
         setFormData(previous => ({
             ...previous,
             [name]: value,
@@ -59,13 +78,21 @@ const BookingForm = () => {
 
         if (isSubmitting) return;
 
+        const phone = formData.phone.trim();
+
+        if (!/^\d{10}$/.test(phone)) {
+            setPhoneError(true);
+            return;
+        }
+
+        setPhoneError(false);
         setIsSubmitting(true);
         setSubmitError('');
 
         try {
             const payload = {
                 name: formData.name.trim(),
-                phone: formData.phone.trim(),
+                phone,
                 email: formData.email.trim(),
                 coupon: formData.coupon.trim(),
                 description: formData.description.trim(),
@@ -87,7 +114,7 @@ const BookingForm = () => {
             if (!response.ok) {
                 throw new Error(
                     result.message ||
-                        `No se pudo guardar la solicitud (error ${response.status}).`
+                    `No se pudo guardar la solicitud (error ${response.status}).`
                 );
             }
 
@@ -179,17 +206,32 @@ const BookingForm = () => {
                         </div>
 
                         <div className="booking-form__field">
-                            <label htmlFor="phone">
-                                Número de teléfono
-                            </label>
+                            <label htmlFor="phone">Número de teléfono</label>
+
                             <input
                                 id="phone"
                                 name="phone"
                                 type="tel"
+                                inputMode="numeric"
+                                autoComplete="tel-national"
                                 value={formData.phone}
                                 onChange={handleChange}
+                                maxLength={10}
+                                placeholder="10 dígitos"
+                                aria-invalid={phoneError}
+                                aria-describedby={phoneError ? 'phone-hint' : undefined}
                                 required
                             />
+
+                            {phoneError && (
+                                <span
+                                    id="phone-hint"
+                                    className="booking-form__phone-hint"
+                                    role="alert"
+                                >
+                                    Escribe los 10 dígitos, sin espacios ni guiones.
+                                </span>
+                            )}
                         </div>
 
                         <div className="booking-form__field">
@@ -208,6 +250,7 @@ const BookingForm = () => {
                             <label htmlFor="coupon">
                                 Código de cupón (opcional)
                             </label>
+
                             <input
                                 id="coupon"
                                 name="coupon"
@@ -218,6 +261,7 @@ const BookingForm = () => {
                                 autoComplete="off"
                                 spellCheck="false"
                             />
+
                             <span className="booking-form__file-text">
                                 ¿Tienes un cupón de descuento? Escríbelo aquí.
                             </span>
@@ -227,6 +271,7 @@ const BookingForm = () => {
                             <label htmlFor="description">
                                 Descripción
                             </label>
+
                             <textarea
                                 id="description"
                                 name="description"
